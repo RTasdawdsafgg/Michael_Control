@@ -5,21 +5,8 @@
 namespace rs {
 namespace {
 
-constexpr std::size_t kFilterSize = 3;
+constexpr float kEmaAlpha = 0.2f;
 constexpr auto kFilterResetGap = std::chrono::milliseconds(100);
-
-float filtered_angle(const std::array<float, kFilterSize>& history,
-                     std::size_t count) {
-  if (count <= 1) {
-    return history[0];
-  }
-  if (count == 2) {
-    return 0.5f * (history[0] + history[1]);
-  }
-  std::array<float, kFilterSize> sorted = history;
-  std::sort(sorted.begin(), sorted.end());
-  return sorted[1];
-}
 
 }  // namespace
 
@@ -29,16 +16,14 @@ void MonitorState::on_response(uint8_t id, float angle, Clock::time_point now,
   auto& state = states_[id];
 
   if (state.has_value && now - state.last_seen > kFilterResetGap) {
-    state.history_count = 0;
-    state.history_index = 0;
+    state.filter_initialized = false;
   }
-
-  state.history[state.history_index] = angle;
-  state.history_index = (state.history_index + 1) % kFilterSize;
-  if (state.history_count < kFilterSize) {
-    ++state.history_count;
+  if (!state.filter_initialized) {
+    state.angle = angle;
+    state.filter_initialized = true;
+  } else {
+    state.angle += kEmaAlpha * (angle - state.angle);
   }
-  state.angle = filtered_angle(state.history, state.history_count);
   state.has_value = true;
   state.last_seen = now;
   state.latency_ms = latency_ms;
@@ -53,8 +38,7 @@ void MonitorState::on_read_error(uint8_t id, Clock::time_point now,
   state.last_seen = now;
   state.latency_ms = latency_ms;
   state.read_error = true;
-  state.history_count = 0;
-  state.history_index = 0;
+  state.filter_initialized = false;
 }
 
 std::optional<MotorState> MonitorState::get(uint8_t id) const {

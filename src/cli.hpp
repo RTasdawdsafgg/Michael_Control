@@ -13,6 +13,8 @@ struct Options {
   int rate_hz = 50;
   int timeout_ms = 500;
   uint16_t index = 0x7019;
+  std::string udp_host = "127.0.0.1";
+  uint16_t udp_port = 8888;
   bool self_test = false;
   bool help = false;
 };

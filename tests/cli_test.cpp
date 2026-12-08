@@ -23,6 +23,7 @@ int main() {
   CHECK(def && def->interface == "can0" && def->ids.size() == 7);
   CHECK(def && def->rate_hz == 50 && def->timeout_ms == 500);
   CHECK(def && def->index == 0x7019 && !def->self_test && !def->help);
+  CHECK(def && def->udp_host == "127.0.0.1" && def->udp_port == 8888);
 
   char p1[] = "motor_monitor", p2[] = "--ids", p3[] = "2-4",
        p4[] = "--rate", p5[] = "100", p6[] = "--index", p7[] = "0x7014";
@@ -30,6 +31,16 @@ int main() {
   auto opt = rs::parse_args(7, argv1, err);
   CHECK(opt && opt->ids.size() == 3 && opt->rate_hz == 100);
   CHECK(opt && opt->index == 0x7014);
+
+  char u1[] = "motor_monitor", u2[] = "--udp-host", u3[] = "192.168.0.5",
+       u4[] = "--udp-port", u5[] = "9000";
+  char* argv2[] = {u1, u2, u3, u4, u5};
+  auto udp = rs::parse_args(5, argv2, err);
+  CHECK(udp && udp->udp_host == "192.168.0.5" && udp->udp_port == 9000);
+
+  char v1[] = "motor_monitor", v2[] = "--udp-port", v3[] = "0";
+  char* bad_port[] = {v1, v2, v3};
+  CHECK(!rs::parse_args(3, bad_port, err));
 
   char q1[] = "motor_monitor", q2[] = "--rate", q3[] = "0";
   char* bad[] = {q1, q2, q3};

@@ -184,6 +184,28 @@ std::optional<Options> parse_args(int argc, char** argv, std::string& error) {
         return std::nullopt;
       }
       options.index = index;
+    } else if (arg == "--udp-host") {
+      const auto value = require_value(arg);
+      if (!value) {
+        return std::nullopt;
+      }
+      if (value->empty()) {
+        error = "empty UDP host";
+        return std::nullopt;
+      }
+      options.udp_host = std::string(*value);
+    } else if (arg == "--udp-port") {
+      const auto value = require_value(arg);
+      if (!value) {
+        return std::nullopt;
+      }
+      int port = 0;
+      if (!parse_int(*value, port) || port < 1 || port > 65535) {
+        error = "invalid --udp-port (expected 1-65535): " +
+                std::string(*value);
+        return std::nullopt;
+      }
+      options.udp_port = static_cast<uint16_t>(port);
     } else if (arg == "--self-test") {
       options.self_test = true;
     } else if (arg == "--help" || arg == "-h") {

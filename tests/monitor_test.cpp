@@ -46,19 +46,24 @@ int main() {
   const std::vector<uint8_t> one{1};
   const auto t = rs::Clock::now();
   filtered.apply_response({1, 0x7019, true, 0.10f}, 0x7019, one, t, 1.0);
-  filtered.apply_response({1, 0x7019, true, 0.10f}, 0x7019, one,
-                          t + std::chrono::milliseconds(20), 1.0);
-  filtered.apply_response({1, 0x7019, true, 5.00f}, 0x7019, one,
-                          t + std::chrono::milliseconds(40), 1.0);
-  CHECK(std::abs(filtered.get(1)->angle - 0.10f) < 1e-5f);
+  CHECK(std::abs(filtered.get(1)->angle - 0.10f) < 1e-6f);
 
-  filtered.apply_response({1, 0x7019, true, 0.12f}, 0x7019, one,
-                          t + std::chrono::milliseconds(60), 1.0);
-  CHECK(std::abs(filtered.get(1)->angle - 0.12f) < 1e-5f);
+  filtered.apply_response({1, 0x7019, true, 0.30f}, 0x7019, one,
+                          t + std::chrono::milliseconds(20), 1.0);
+  CHECK(std::abs(filtered.get(1)->angle - 0.14f) < 1e-5f);
+
+  filtered.apply_response({1, 0x7019, true, 0.10f}, 0x7019, one,
+                          t + std::chrono::milliseconds(40), 1.0);
+  CHECK(std::abs(filtered.get(1)->angle - 0.132f) < 1e-5f);
 
   filtered.apply_response({1, 0x7019, true, 0.30f}, 0x7019, one,
                           t + std::chrono::milliseconds(300), 1.0);
-  CHECK(std::abs(filtered.get(1)->angle - 0.30f) < 1e-5f);
+  CHECK(std::abs(filtered.get(1)->angle - 0.30f) < 1e-6f);
+
+  filtered.on_read_error(1, t + std::chrono::milliseconds(320), 1.0);
+  filtered.apply_response({1, 0x7019, true, 0.20f}, 0x7019, one,
+                          t + std::chrono::milliseconds(340), 1.0);
+  CHECK(std::abs(filtered.get(1)->angle - 0.20f) < 1e-6f);
 
   return g_failures ? 1 : 0;
 }

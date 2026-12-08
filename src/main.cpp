@@ -1,6 +1,8 @@
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <iostream>
+#include <memory>
 #include <span>
 #include <string>
 #include <thread>
@@ -15,6 +17,7 @@
 #include "monitor.hpp"
 #include "poller.hpp"
 #include "self_test.hpp"
+#include "udp_servo.hpp"
 #include "ui.hpp"
 
 namespace {
@@ -27,6 +30,8 @@ void print_usage(std::ostream& out) {
       << "  --rate <hz>         poll rate 1-1000 (default: 50)\n"
       << "  --timeout <ms>      offline timeout 50-10000 (default: 500)\n"
       << "  --index <hex>       parameter index (default: 0x7019)\n"
+      << "  --udp-host <ipv4>   UDP servo destination (default: 127.0.0.1)\n"
+      << "  --udp-port <port>   UDP servo port (default: 8888)\n"
       << "  --self-test         run protocol self-test and exit\n"
       << "  --help              show this help\n";
 }
@@ -83,6 +88,36 @@ int main(int argc, char** argv) {
 
   rs::MonitorState state;
   const auto started_at = rs::Clock::now();
+
+  std::optional<rs::UdpServoPublisher> udp_publisher =
+      rs::UdpServoPublisher::open(options->udp_host, options->udp_port, error);
+  if (!udp_publisher) {
+    std::cerr << "warning: UDP servo disabled: " << error << "\n";
+  }
+
+  rs::ServoKinematics kinematics;
+  std::unique_ptr<rs::ServoPublishLoop> udp_loop;
+  std::thread udp_thread;
+  if (udp_publisher) {
+    udp_loop = std::make_unique<rs::ServoPublishLoop>(
+        *udp_publisher, [&] {
+          std::array<rs::ServoSample, 8> samples{};
+          const auto now = rs::Clock::now();
+          for (std::size_t i = 0; i < samples.size(); ++i) {
+            samples[i].time = now;
+            const auto motor = state.get(static_cast<uint8_t>(i + 1));
+            if (motor && rs::is_online(
+                             *motor, now,
+                             std::chrono::milliseconds(options->timeout_ms))) {
+              samples[i].online = true;
+              samples[i].angle = motor->angle;
+            }
+          }
+          return kinematics.update(samples);
+        });
+    udp_thread = std::thread([&udp_loop] { udp_loop->run(); });
+  }
+
   auto screen = ftxui::ScreenInteractive::TerminalOutput();
 
   rs::Poller poller(*bus, *options, state,
@@ -90,8 +125,18 @@ int main(int argc, char** argv) {
 
   auto renderer = ftxui::Renderer([&] {
     const std::span<const uint8_t> ids(options->ids);
+    std::string last_error = poller.last_error();
+    if (udp_loop) {
+      const std::string udp_error = udp_loop->last_error();
+      if (!udp_error.empty()) {
+        if (!last_error.empty()) {
+          last_error += " | ";
+        }
+        last_error += "udp: " + udp_error;
+      }
+    }
     return rs::render_view(ids, state.snapshot(ids), *options,
-                           rs::Clock::now(), started_at, poller.last_error());
+                           rs::Clock::now(), started_at, last_error);
   });
 
   auto component = renderer | ftxui::CatchEvent([&](ftxui::Event event) {
@@ -107,5 +152,9 @@ int main(int argc, char** argv) {
   screen.Loop(component);
   poller.stop();
   poller_thread.join();
+  if (udp_loop) {
+    udp_loop->stop();
+    udp_thread.join();
+  }
   return 0;
 }
