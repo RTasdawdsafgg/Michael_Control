@@ -33,3 +33,7 @@ add_executable(poller_test tests/poller_test.cpp src/poller.cpp src/monitor.cpp
 target_include_directories(poller_test PRIVATE src tests)
 target_link_libraries(poller_test PRIVATE Threads::Threads)
 add_test(NAME poller COMMAND poller_test)
+
+add_executable(format_test tests/format_test.cpp src/format.cpp)
+target_include_directories(format_test PRIVATE src tests)
+add_test(NAME format COMMAND format_test)
