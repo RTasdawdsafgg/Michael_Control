@@ -23,8 +23,12 @@ struct FakeTransport : rs::FrameTransport {
   bool feedback = true;
   float feedback_angle = 0.0f;
   bool wrong_host = false;
+  bool fail_enable = false;
 
   bool send(const rs::RequestFrame& frame, std::string&) override {
+    if (fail_enable && ((frame.can_id >> 24) == 0x03)) {
+      return false;
+    }
     sent.push_back(frame);
     return true;
   }
@@ -101,6 +105,23 @@ int main() {
                                        std::chrono::milliseconds(5));
     CHECK(!result.all_arrived);
     CHECK((bus.sent.back().can_id >> 24) == 0x04);
+  }
+
+  {
+    FakeTransport bus;
+    bus.fail_enable = true;
+    const auto result = rs::run_homing(bus, options,
+                                       std::chrono::milliseconds(40),
+                                       std::chrono::milliseconds(5));
+    bool saw_motion = false;
+    for (const auto& frame : bus.sent) {
+      if ((frame.can_id >> 24) == 0x01) {
+        saw_motion = true;
+      }
+    }
+    CHECK(saw_motion);
+    CHECK((bus.sent.back().can_id >> 24) == 0x04);
+    CHECK(result.all_arrived);
   }
 
   return g_failures ? 1 : 0;
