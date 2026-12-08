@@ -27,3 +27,9 @@ add_test(NAME monitor COMMAND monitor_test)
 add_executable(can_bus_test tests/can_bus_test.cpp src/can_bus.cpp)
 target_include_directories(can_bus_test PRIVATE src tests)
 add_test(NAME can_bus COMMAND can_bus_test)
+
+add_executable(poller_test tests/poller_test.cpp src/poller.cpp src/monitor.cpp
+               src/protocol.cpp src/can_bus.cpp)
+target_include_directories(poller_test PRIVATE src tests)
+target_link_libraries(poller_test PRIVATE Threads::Threads)
+add_test(NAME poller COMMAND poller_test)
