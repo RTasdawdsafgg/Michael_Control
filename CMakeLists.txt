@@ -23,3 +23,7 @@ add_test(NAME cli COMMAND cli_test)
 add_executable(monitor_test tests/monitor_test.cpp src/monitor.cpp)
 target_include_directories(monitor_test PRIVATE src tests)
 add_test(NAME monitor COMMAND monitor_test)
+
+add_executable(can_bus_test tests/can_bus_test.cpp src/can_bus.cpp)
+target_include_directories(can_bus_test PRIVATE src tests)
+add_test(NAME can_bus COMMAND can_bus_test)
