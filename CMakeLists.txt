@@ -37,3 +37,10 @@ add_test(NAME poller COMMAND poller_test)
 add_executable(format_test tests/format_test.cpp src/format.cpp)
 target_include_directories(format_test PRIVATE src tests)
 add_test(NAME format COMMAND format_test)
+
+add_executable(ui_test tests/ui_test.cpp src/ui.cpp src/format.cpp
+               src/monitor.cpp src/cli.cpp)
+target_include_directories(ui_test PRIVATE src tests)
+target_link_libraries(ui_test PRIVATE ftxui::screen ftxui::dom
+                      ftxui::component)
+add_test(NAME ui COMMAND ui_test)
