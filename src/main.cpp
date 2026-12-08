@@ -1,4 +1,5 @@
 #include <chrono>
+#include <cmath>
 #include <iostream>
 #include <span>
 #include <string>
@@ -10,6 +11,7 @@
 
 #include "can_bus.hpp"
 #include "cli.hpp"
+#include "homing.hpp"
 #include "monitor.hpp"
 #include "poller.hpp"
 #include "self_test.hpp"
@@ -64,6 +66,20 @@ int main(int argc, char** argv) {
                  "(try sudo).\n";
     return 1;
   }
+
+  const auto homing = rs::run_homing(*bus, *options);
+  for (const auto& motor : homing.motors) {
+    std::cout << "motor " << static_cast<int>(motor.id) << ": ";
+    if (std::isnan(motor.angle)) {
+      std::cout << "no feedback";
+    } else {
+      std::cout << (motor.arrived ? "homed" : "timeout") << " ("
+                << motor.angle << " rad)";
+    }
+    std::cout << "\n";
+  }
+  std::cout << (homing.all_arrived ? "homing complete" : "homing incomplete")
+            << std::endl;
 
   rs::MonitorState state;
   const auto started_at = rs::Clock::now();

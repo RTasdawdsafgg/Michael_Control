@@ -29,6 +29,18 @@ bool run_self_test(std::string& error) {
     error = "response parse";
     return false;
   }
+
+  const auto enable = make_enable(3);
+  if (enable.can_id != 0x0300FD03u) {
+    error = "enable frame";
+    return false;
+  }
+  const auto motion = make_motion(1, 0.0f, 0.0f, 5.0f, 0.5f, 0.0f);
+  if (motion.can_id != 0x01800001u || motion.data[0] != 0x80 ||
+      motion.data[2] != 0x80) {
+    error = "motion frame";
+    return false;
+  }
   return true;
 }
 
