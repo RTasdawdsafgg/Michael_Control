@@ -38,6 +38,10 @@ add_executable(format_test tests/format_test.cpp src/format.cpp)
 target_include_directories(format_test PRIVATE src tests)
 add_test(NAME format COMMAND format_test)
 
+add_executable(homing_test tests/homing_test.cpp src/homing.cpp src/protocol.cpp)
+target_include_directories(homing_test PRIVATE src tests)
+add_test(NAME homing COMMAND homing_test)
+
 add_executable(ui_test tests/ui_test.cpp src/ui.cpp src/format.cpp
                src/monitor.cpp src/cli.cpp)
 target_include_directories(ui_test PRIVATE src tests)
@@ -47,7 +51,8 @@ add_test(NAME ui COMMAND ui_test)
 
 add_executable(motor_monitor
   src/main.cpp src/protocol.cpp src/cli.cpp src/can_bus.cpp
-  src/monitor.cpp src/poller.cpp src/format.cpp src/ui.cpp src/self_test.cpp)
+  src/monitor.cpp src/poller.cpp src/format.cpp src/ui.cpp src/self_test.cpp
+  src/homing.cpp)
 target_include_directories(motor_monitor PRIVATE src)
 target_link_libraries(motor_monitor PRIVATE
   ftxui::screen ftxui::dom ftxui::component Threads::Threads)
