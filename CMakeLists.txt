@@ -44,3 +44,10 @@ target_include_directories(ui_test PRIVATE src tests)
 target_link_libraries(ui_test PRIVATE ftxui::screen ftxui::dom
                       ftxui::component)
 add_test(NAME ui COMMAND ui_test)
+
+add_executable(motor_monitor
+  src/main.cpp src/protocol.cpp src/cli.cpp src/can_bus.cpp
+  src/monitor.cpp src/poller.cpp src/format.cpp src/ui.cpp src/self_test.cpp)
+target_include_directories(motor_monitor PRIVATE src)
+target_link_libraries(motor_monitor PRIVATE
+  ftxui::screen ftxui::dom ftxui::component Threads::Threads)
