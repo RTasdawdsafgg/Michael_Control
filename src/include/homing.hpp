@@ -10,7 +10,7 @@ namespace rs {
 
 inline constexpr float kHomingKp = 5.0f;
 inline constexpr float kHomingKd = 0.5f;
-inline constexpr float kHomingTolerance = 0.05f;
+inline constexpr float kHomingTolerance = 0.01f;
 
 struct HomingMotorResult {
   uint8_t id;

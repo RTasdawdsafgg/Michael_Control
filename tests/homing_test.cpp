@@ -124,5 +124,26 @@ int main() {
     CHECK(result.all_arrived);
   }
 
+  {
+    FakeTransport bus;
+    bus.feedback_angle = 0.02f;
+    const auto result = rs::run_homing(bus, options,
+                                       std::chrono::milliseconds(60),
+                                       std::chrono::milliseconds(5));
+    CHECK(!result.all_arrived);
+    CHECK(!result.motors[0].arrived);
+    CHECK((bus.sent.back().can_id >> 24) == 0x04);
+  }
+
+  {
+    FakeTransport bus;
+    bus.feedback_angle = 0.005f;
+    const auto result = rs::run_homing(bus, options,
+                                       std::chrono::milliseconds(60),
+                                       std::chrono::milliseconds(5));
+    CHECK(result.all_arrived);
+    CHECK(result.motors[0].arrived);
+  }
+
   return g_failures ? 1 : 0;
 }
