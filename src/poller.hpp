@@ -24,7 +24,7 @@ bool process_frame(
 
 class Poller {
  public:
-  Poller(CanBus& bus, Options options, MonitorState& state,
+  Poller(FrameTransport& bus, Options options, MonitorState& state,
          std::function<void()> on_update);
   void run();
   void stop();
@@ -33,7 +33,7 @@ class Poller {
  private:
   void set_error(std::string message);
 
-  CanBus& bus_;
+  FrameTransport& bus_;
   Options options_;
   MonitorState& state_;
   std::function<void()> on_update_;

@@ -10,7 +10,15 @@
 
 namespace rs {
 
-class CanBus {
+class FrameTransport {
+ public:
+  virtual ~FrameTransport() = default;
+  virtual bool send(const RequestFrame& frame, std::string& error) = 0;
+  virtual std::optional<can_frame> receive(std::chrono::milliseconds timeout,
+                                           std::string& error) = 0;
+};
+
+class CanBus : public FrameTransport {
  public:
   static std::optional<CanBus> open(std::string_view interface,
                                     std::string& error);
@@ -21,9 +29,9 @@ class CanBus {
   CanBus(CanBus&& other) noexcept;
   CanBus& operator=(CanBus&& other) noexcept;
 
-  bool send(const RequestFrame& frame, std::string& error);
+  bool send(const RequestFrame& frame, std::string& error) override;
   std::optional<can_frame> receive(std::chrono::milliseconds timeout,
-                                   std::string& error);
+                                   std::string& error) override;
   int fd() const { return fd_; }
 
  private:

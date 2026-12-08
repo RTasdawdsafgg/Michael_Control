@@ -33,5 +33,13 @@ int main() {
   auto snap = st.snapshot(std::vector<uint8_t>{2, 1});
   CHECK(snap.size() == 2 && snap[1].angle == 0.25f);
 
+  CHECK(st.apply_response(rs::ReadResponse{1, 0x7019, true, 0.75f},
+                          0x7019, std::vector<uint8_t>{1, 2},
+                          now + std::chrono::milliseconds(600), 5.0));
+  auto recovered = st.get(1);
+  CHECK(recovered && recovered->angle == 0.75f);
+  CHECK(rs::is_online(*recovered, now + std::chrono::milliseconds(600),
+                      std::chrono::milliseconds(500)));
+
   return g_failures ? 1 : 0;
 }

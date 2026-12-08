@@ -35,7 +35,7 @@ bool process_frame(
                               latency_ms);
 }
 
-Poller::Poller(CanBus& bus, Options options, MonitorState& state,
+Poller::Poller(FrameTransport& bus, Options options, MonitorState& state,
                std::function<void()> on_update)
     : bus_(bus),
       options_(std::move(options)),
@@ -56,8 +56,17 @@ void Poller::set_error(std::string message) {
 
 void Poller::run() {
   using namespace std::chrono;
+
   const auto period = microseconds(1'000'000 / options_.rate_hz);
+  const auto update_interval = milliseconds(66);
   auto last_update = Clock::now();
+
+  const auto maybe_update = [&](Clock::time_point now) {
+    if (on_update_ && now - last_update >= update_interval) {
+      last_update = now;
+      on_update_();
+    }
+  };
 
   while (!stop_.load()) {
     const auto cycle_start = Clock::now();
@@ -74,9 +83,22 @@ void Poller::run() {
     }
 
     const auto deadline = cycle_start + period;
-    while (!stop_.load() && Clock::now() < deadline) {
+    while (!stop_.load()) {
+      const auto now = Clock::now();
+      if (now >= deadline) {
+        break;
+      }
+
+      auto wait = duration_cast<milliseconds>(deadline - now);
+      if (wait > milliseconds(5)) {
+        wait = milliseconds(5);
+      }
+      if (wait < milliseconds(1)) {
+        wait = milliseconds(1);
+      }
+
       std::string error;
-      auto frame = bus_.receive(milliseconds(5), error);
+      auto frame = bus_.receive(wait, error);
       if (!error.empty()) {
         set_error(std::move(error));
         break;
@@ -85,16 +107,15 @@ void Poller::run() {
         process_frame(*frame, options_.index, options_.ids, state_, pending,
                       Clock::now());
       }
+      maybe_update(Clock::now());
     }
 
     const auto now = Clock::now();
-    if (on_update_ && now - last_update >= milliseconds(66)) {
-      last_update = now;
-      on_update_();
-    }
+    maybe_update(now);
     if (now < deadline) {
       std::this_thread::sleep_until(deadline);
     }
+    maybe_update(Clock::now());
   }
 }
 
