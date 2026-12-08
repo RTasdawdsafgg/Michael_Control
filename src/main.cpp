@@ -5,6 +5,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 
 #include <ftxui/component/component.hpp>
@@ -32,6 +33,10 @@ void print_usage(std::ostream& out) {
       << "  --index <hex>       parameter index (default: 0x7019)\n"
       << "  --udp-host <ipv4>   UDP servo destination (default: 127.0.0.1)\n"
       << "  --udp-port <port>   UDP servo port (default: 8888)\n"
+      << "  --record <path>     JSONL ring file (default servo_recording.jsonl)\n"
+      << "  --no-record         disable JSONL recording\n"
+      << "  --record-capacity <n>  ring size in packets (default 3000)\n"
+      << "  --record-flush-ms <n>  rewrite interval (default 1000)\n"
       << "  --self-test         run protocol self-test and exit\n"
       << "  --help              show this help\n";
 }
@@ -95,6 +100,19 @@ int main(int argc, char** argv) {
     std::cerr << "warning: UDP servo disabled: " << error << "\n";
   }
 
+  std::unique_ptr<rs::JsonlRecorder> recorder;
+  if (udp_publisher && options->record_enabled) {
+    std::string record_error;
+    recorder = rs::JsonlRecorder::open(
+        options->record_path,
+        static_cast<std::size_t>(options->record_capacity),
+        std::chrono::milliseconds(options->record_flush_ms), record_error);
+    if (!recorder) {
+      std::cerr << "warning: JSONL recording disabled: " << record_error
+                << "\n";
+    }
+  }
+
   rs::ServoKinematics kinematics;
   std::unique_ptr<rs::ServoPublishLoop> udp_loop;
   std::thread udp_thread;
@@ -114,6 +132,11 @@ int main(int argc, char** argv) {
             }
           }
           return kinematics.update(samples);
+        },
+        [&recorder](std::string_view payload) {
+          if (recorder) {
+            recorder->record(payload);
+          }
         });
     udp_thread = std::thread([&udp_loop] { udp_loop->run(); });
   }
@@ -155,6 +178,12 @@ int main(int argc, char** argv) {
   if (udp_loop) {
     udp_loop->stop();
     udp_thread.join();
+  }
+  if (recorder) {
+    std::string record_error;
+    if (!recorder->flush(record_error)) {
+      std::cerr << "record flush: " << record_error << "\n";
+    }
   }
   return 0;
 }

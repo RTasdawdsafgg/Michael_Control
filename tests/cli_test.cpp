@@ -24,6 +24,8 @@ int main() {
   CHECK(def && def->rate_hz == 50 && def->timeout_ms == 500);
   CHECK(def && def->index == 0x7019 && !def->self_test && !def->help);
   CHECK(def && def->udp_host == "127.0.0.1" && def->udp_port == 8888);
+  CHECK(def && def->record_enabled && def->record_path == "servo_recording.jsonl");
+  CHECK(def && def->record_capacity == 3000 && def->record_flush_ms == 1000);
 
   char p1[] = "motor_monitor", p2[] = "--ids", p3[] = "2-4",
        p4[] = "--rate", p5[] = "100", p6[] = "--index", p7[] = "0x7014";
@@ -38,9 +40,26 @@ int main() {
   auto udp = rs::parse_args(5, argv2, err);
   CHECK(udp && udp->udp_host == "192.168.0.5" && udp->udp_port == 9000);
 
+  char w1[] = "motor_monitor", w2[] = "--record", w3[] = "/tmp/run.jsonl",
+       w4[] = "--record-capacity", w5[] = "100", w6[] = "--record-flush-ms",
+       w7[] = "250";
+  char* rec[] = {w1, w2, w3, w4, w5, w6, w7};
+  auto rec_opt = rs::parse_args(7, rec, err);
+  CHECK(rec_opt && rec_opt->record_enabled && rec_opt->record_path == "/tmp/run.jsonl");
+  CHECK(rec_opt && rec_opt->record_capacity == 100 && rec_opt->record_flush_ms == 250);
+
+  char n1[] = "motor_monitor", n2[] = "--no-record";
+  char* no_rec[] = {n1, n2};
+  auto no_rec_opt = rs::parse_args(2, no_rec, err);
+  CHECK(no_rec_opt && !no_rec_opt->record_enabled);
+
   char v1[] = "motor_monitor", v2[] = "--udp-port", v3[] = "0";
   char* bad_port[] = {v1, v2, v3};
   CHECK(!rs::parse_args(3, bad_port, err));
+
+  char x1[] = "motor_monitor", x2[] = "--record-capacity", x3[] = "0";
+  char* bad_capacity[] = {x1, x2, x3};
+  CHECK(!rs::parse_args(3, bad_capacity, err));
 
   char q1[] = "motor_monitor", q2[] = "--rate", q3[] = "0";
   char* bad[] = {q1, q2, q3};

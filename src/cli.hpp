@@ -15,6 +15,10 @@ struct Options {
   uint16_t index = 0x7019;
   std::string udp_host = "127.0.0.1";
   uint16_t udp_port = 8888;
+  std::string record_path = "servo_recording.jsonl";
+  bool record_enabled = true;
+  int record_capacity = 3000;
+  int record_flush_ms = 1000;
   bool self_test = false;
   bool help = false;
 };

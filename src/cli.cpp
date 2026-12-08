@@ -206,6 +206,44 @@ std::optional<Options> parse_args(int argc, char** argv, std::string& error) {
         return std::nullopt;
       }
       options.udp_port = static_cast<uint16_t>(port);
+    } else if (arg == "--record") {
+      const auto value = require_value(arg);
+      if (!value) {
+        return std::nullopt;
+      }
+      if (value->empty()) {
+        error = "empty record path";
+        return std::nullopt;
+      }
+      options.record_path = std::string(*value);
+      options.record_enabled = true;
+    } else if (arg == "--no-record") {
+      options.record_enabled = false;
+    } else if (arg == "--record-capacity") {
+      const auto value = require_value(arg);
+      if (!value) {
+        return std::nullopt;
+      }
+      int capacity = 0;
+      if (!parse_int(*value, capacity) || capacity < 1 ||
+          capacity > 1000000) {
+        error = "invalid --record-capacity (expected 1-1000000): " +
+                std::string(*value);
+        return std::nullopt;
+      }
+      options.record_capacity = capacity;
+    } else if (arg == "--record-flush-ms") {
+      const auto value = require_value(arg);
+      if (!value) {
+        return std::nullopt;
+      }
+      int flush_ms = 0;
+      if (!parse_int(*value, flush_ms) || flush_ms < 0 || flush_ms > 60000) {
+        error = "invalid --record-flush-ms (expected 0-60000): " +
+                std::string(*value);
+        return std::nullopt;
+      }
+      options.record_flush_ms = flush_ms;
     } else if (arg == "--self-test") {
       options.self_test = true;
     } else if (arg == "--help" || arg == "-h") {
