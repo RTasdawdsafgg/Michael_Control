@@ -19,5 +19,11 @@ int main() {
         std::string::npos);
   CHECK(rs::format_status(50, 7, "", true).find("no motor responding") !=
         std::string::npos);
+
+  CHECK(std::abs(rs::normalize_angle(0.1f) - 0.1f) < 1e-6f);
+  const float pi = 3.14159265358979323846f;
+  CHECK(std::abs(rs::normalize_angle(1.5f * pi) + 0.5f * pi) < 1e-5f);
+  CHECK(std::abs(rs::normalize_angle(-1.5f * pi) - 0.5f * pi) < 1e-5f);
+  CHECK(std::isnan(rs::normalize_angle(std::nanf(""))));
   return g_failures ? 1 : 0;
 }

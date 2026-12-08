@@ -15,6 +15,14 @@ bool has_finite_value(const std::optional<T>& value) {
 
 }  // namespace
 
+float normalize_angle(float angle) {
+  if (!std::isfinite(angle)) {
+    return angle;
+  }
+  return static_cast<float>(
+      std::remainder(static_cast<double>(angle), 2.0 * kPi));
+}
+
 std::string format_rad(std::optional<float> value) {
   if (!has_finite_value(value)) {
     return "--";

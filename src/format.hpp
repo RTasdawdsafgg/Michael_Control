@@ -6,6 +6,7 @@
 
 namespace rs {
 
+float normalize_angle(float angle);
 std::string format_rad(std::optional<float> value);
 std::string format_deg(std::optional<float> value);
 std::string format_latency(std::optional<double> value);

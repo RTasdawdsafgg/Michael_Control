@@ -33,7 +33,9 @@ ftxui::Element render_view(std::span<const uint8_t> ids,
     const bool online = is_online(state, now, timeout);
     any_online = any_online || online;
 
-    const auto angle = online ? std::optional<float>(state.angle) : std::nullopt;
+    const auto display_angle = online
+                                   ? std::optional<float>(normalize_angle(state.angle))
+                                   : std::nullopt;
     const auto latency =
         online ? std::optional<double>(state.latency_ms) : std::nullopt;
 
@@ -48,7 +50,8 @@ ftxui::Element render_view(std::span<const uint8_t> ids,
     }
 
     rows.push_back({text(std::to_string(static_cast<int>(ids[i]))),
-                    text(format_rad(angle)), text(format_deg(angle)), status,
+                    text(format_rad(display_angle)),
+                    text(format_deg(display_angle)), status,
                     latency_element});
   }
 
