@@ -16,6 +16,18 @@ struct RequestFrame {
 };
 
 RequestFrame make_read_request(uint8_t motor_id, uint16_t index);
+RequestFrame make_enable(uint8_t motor_id);
+RequestFrame make_disable(uint8_t motor_id);
+RequestFrame make_motion(uint8_t motor_id, float position, float velocity,
+                         float kp, float kd, float torque);
+
+struct MotionFeedback {
+  uint8_t motor_id;
+  float angle;
+};
+
+std::optional<MotionFeedback> parse_motion_feedback(
+    uint32_t can_id, std::span<const uint8_t> data);
 
 struct ReadResponse {
   uint8_t motor_id;
