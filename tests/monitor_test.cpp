@@ -1,0 +1,37 @@
+#include "check.hpp"
+#include "monitor.hpp"
+#include "protocol.hpp"
+#include <chrono>
+#include <cstdint>
+#include <vector>
+
+int main() {
+  rs::MonitorState st;
+  auto now = rs::Clock::now();
+  CHECK(!st.get(1).has_value());
+
+  CHECK(st.apply_response(rs::ReadResponse{1, 0x7019, true, 0.25f},
+                          0x7019, std::vector<uint8_t>{1, 2}, now, 12.0));
+  auto s = st.get(1);
+  CHECK(s && s->has_value && s->angle == 0.25f && s->latency_ms == 12.0);
+
+  CHECK(!st.apply_response(rs::ReadResponse{1, 0x7014, true, 9.0f},
+                           0x7019, std::vector<uint8_t>{1, 2}, now, 1.0));
+  CHECK(!st.apply_response(rs::ReadResponse{9, 0x7019, true, 9.0f},
+                           0x7019, std::vector<uint8_t>{1, 2}, now, 1.0));
+
+  CHECK(st.apply_response(rs::ReadResponse{2, 0x7019, false, 0.0f},
+                          0x7019, std::vector<uint8_t>{1, 2}, now, 3.0));
+  auto e = st.get(2);
+  CHECK(e && e->read_error && !e->has_value);
+
+  CHECK(rs::is_online(*s, now + std::chrono::milliseconds(500),
+                      std::chrono::milliseconds(500)));
+  CHECK(!rs::is_online(*s, now + std::chrono::milliseconds(501),
+                       std::chrono::milliseconds(500)));
+
+  auto snap = st.snapshot(std::vector<uint8_t>{2, 1});
+  CHECK(snap.size() == 2 && snap[1].angle == 0.25f);
+
+  return g_failures ? 1 : 0;
+}
