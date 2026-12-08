@@ -15,7 +15,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Threads REQUIRED)
 
 add_library(udp_servo STATIC ${CMAKE_CURRENT_SOURCE_DIR}/../src/udp_servo.cpp)
-target_include_directories(udp_servo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../src)
+target_include_directories(udp_servo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../src/include)
 target_link_libraries(udp_servo PUBLIC Threads::Threads)
 
 add_executable(udp_servo_sender udp_servo_sender.cpp)
@@ -26,7 +26,6 @@ enable_testing()
 add_executable(udp_servo_test
   ${CMAKE_CURRENT_SOURCE_DIR}/../tests/udp_servo_test.cpp)
 target_include_directories(udp_servo_test PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/../src
-  ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+  ${CMAKE_CURRENT_SOURCE_DIR}/../src/include)
 target_link_libraries(udp_servo_test PRIVATE udp_servo)
 add_test(NAME udp_servo COMMAND udp_servo_test)
