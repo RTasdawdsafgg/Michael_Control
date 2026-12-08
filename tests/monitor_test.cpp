@@ -42,6 +42,12 @@ int main() {
   CHECK(rs::is_online(*recovered, now + std::chrono::milliseconds(600),
                       std::chrono::milliseconds(500)));
 
+  constexpr double kTau = 0.1;
+  const double alpha20 = 1.0 - std::exp(-0.020 / kTau);
+  const float expected20 = 0.10f + static_cast<float>(alpha20) * 0.20f;
+  const float expected40 =
+      expected20 + static_cast<float>(alpha20) * (0.10f - expected20);
+
   rs::MonitorState filtered;
   const std::vector<uint8_t> one{1};
   const auto t = rs::Clock::now();
@@ -50,11 +56,11 @@ int main() {
 
   filtered.apply_response({1, 0x7019, true, 0.30f}, 0x7019, one,
                           t + std::chrono::milliseconds(20), 1.0);
-  CHECK(std::abs(filtered.get(1)->angle - 0.14f) < 1e-5f);
+  CHECK(std::abs(filtered.get(1)->angle - expected20) < 1e-5f);
 
   filtered.apply_response({1, 0x7019, true, 0.10f}, 0x7019, one,
                           t + std::chrono::milliseconds(40), 1.0);
-  CHECK(std::abs(filtered.get(1)->angle - 0.132f) < 1e-5f);
+  CHECK(std::abs(filtered.get(1)->angle - expected40) < 1e-5f);
 
   filtered.apply_response({1, 0x7019, true, 0.30f}, 0x7019, one,
                           t + std::chrono::milliseconds(300), 1.0);
@@ -64,6 +70,14 @@ int main() {
   filtered.apply_response({1, 0x7019, true, 0.20f}, 0x7019, one,
                           t + std::chrono::milliseconds(340), 1.0);
   CHECK(std::abs(filtered.get(1)->angle - 0.20f) < 1e-6f);
+
+  rs::MonitorState fast;
+  fast.apply_response({1, 0x7019, true, 0.10f}, 0x7019, one, t, 1.0);
+  fast.apply_response({1, 0x7019, true, 0.30f}, 0x7019, one,
+                      t + std::chrono::milliseconds(5), 1.0);
+  const double alpha5 = 1.0 - std::exp(-0.005 / kTau);
+  const float expected5 = 0.10f + static_cast<float>(alpha5) * 0.20f;
+  CHECK(std::abs(fast.get(1)->angle - expected5) < 1e-5f);
 
   return g_failures ? 1 : 0;
 }

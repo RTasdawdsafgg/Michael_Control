@@ -1,11 +1,12 @@
 #include "monitor.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace rs {
 namespace {
 
-constexpr float kEmaAlpha = 0.2f;
+constexpr double kEmaTimeConstantSeconds = 0.1;
 constexpr auto kFilterResetGap = std::chrono::milliseconds(100);
 
 }  // namespace
@@ -22,7 +23,14 @@ void MonitorState::on_response(uint8_t id, float angle, Clock::time_point now,
     state.angle = angle;
     state.filter_initialized = true;
   } else {
-    state.angle += kEmaAlpha * (angle - state.angle);
+    const double dt =
+        std::chrono::duration<double>(now - state.last_seen).count();
+    const float alpha =
+        dt > 0.0
+            ? static_cast<float>(
+                  1.0 - std::exp(-dt / kEmaTimeConstantSeconds))
+            : 1.0f;
+    state.angle += alpha * (angle - state.angle);
   }
   state.has_value = true;
   state.last_seen = now;

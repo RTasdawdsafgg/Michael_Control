@@ -28,7 +28,7 @@ void print_usage(std::ostream& out) {
       << "Usage: motor_monitor [options]\n"
       << "  --interface <name>  CAN interface (default: can0)\n"
       << "  --ids <list>        motor IDs, e.g. 1-7 or 1,3,5 (default: 1-7)\n"
-      << "  --rate <hz>         poll rate 1-1000 (default: 50)\n"
+      << "  --rate <hz>         poll rate 1-1000 (default: 200)\n"
       << "  --timeout <ms>      offline timeout 50-10000 (default: 500)\n"
       << "  --index <hex>       parameter index (default: 0x7019)\n"
       << "  --udp-host <ipv4>   UDP servo destination (default: 127.0.0.1)\n"

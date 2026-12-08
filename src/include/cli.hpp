@@ -10,7 +10,7 @@ namespace rs {
 struct Options {
   std::string interface = "can0";
   std::vector<uint8_t> ids{1, 2, 3, 4, 5, 6, 7};
-  int rate_hz = 50;
+  int rate_hz = 200;
   int timeout_ms = 500;
   uint16_t index = 0x7019;
   std::string udp_host = "127.0.0.1";

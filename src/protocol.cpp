@@ -95,8 +95,8 @@ std::optional<ReadResponse> parse_read_response(
     return std::nullopt;
   }
 
-  const uint8_t motor_id = static_cast<uint8_t>((can_id >> 8) & 0xFF);
-  const uint8_t error = static_cast<uint8_t>((can_id >> 16) & 0xFF);
+  const auto motor_id = static_cast<uint8_t>((can_id >> 8) & 0xFF);
+  const auto error = static_cast<uint8_t>((can_id >> 16) & 0xFF);
   const uint16_t index = static_cast<uint16_t>(data[0]) |
                          (static_cast<uint16_t>(data[1]) << 8);
   const bool ok = (error == 0);

@@ -21,7 +21,7 @@ int main() {
   char* argv0[] = {p0};
   auto def = rs::parse_args(1, argv0, err);
   CHECK(def && def->interface == "can0" && def->ids.size() == 7);
-  CHECK(def && def->rate_hz == 50 && def->timeout_ms == 500);
+  CHECK(def && def->rate_hz == 200 && def->timeout_ms == 500);
   CHECK(def && def->index == 0x7019 && !def->self_test && !def->help);
   CHECK(def && def->udp_host == "127.0.0.1" && def->udp_port == 8888);
   CHECK(def && def->record_enabled && def->record_path == "servo_recording.jsonl");

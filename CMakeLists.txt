@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.4)
-project(Michael LANGUAGES CXX)
+project(Michael LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
