@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <mutex>
 #include <optional>
@@ -19,6 +20,9 @@ struct MotorState {
   Clock::time_point last_seen{};
   double latency_ms = 0.0;
   bool read_error = false;
+  std::array<float, 3> history{};
+  std::size_t history_count = 0;
+  std::size_t history_index = 0;
 };
 
 class MonitorState {

@@ -2,6 +2,7 @@
 #include "monitor.hpp"
 #include "protocol.hpp"
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -40,6 +41,24 @@ int main() {
   CHECK(recovered && recovered->angle == 0.75f);
   CHECK(rs::is_online(*recovered, now + std::chrono::milliseconds(600),
                       std::chrono::milliseconds(500)));
+
+  rs::MonitorState filtered;
+  const std::vector<uint8_t> one{1};
+  const auto t = rs::Clock::now();
+  filtered.apply_response({1, 0x7019, true, 0.10f}, 0x7019, one, t, 1.0);
+  filtered.apply_response({1, 0x7019, true, 0.10f}, 0x7019, one,
+                          t + std::chrono::milliseconds(20), 1.0);
+  filtered.apply_response({1, 0x7019, true, 5.00f}, 0x7019, one,
+                          t + std::chrono::milliseconds(40), 1.0);
+  CHECK(std::abs(filtered.get(1)->angle - 0.10f) < 1e-5f);
+
+  filtered.apply_response({1, 0x7019, true, 0.12f}, 0x7019, one,
+                          t + std::chrono::milliseconds(60), 1.0);
+  CHECK(std::abs(filtered.get(1)->angle - 0.12f) < 1e-5f);
+
+  filtered.apply_response({1, 0x7019, true, 0.30f}, 0x7019, one,
+                          t + std::chrono::milliseconds(300), 1.0);
+  CHECK(std::abs(filtered.get(1)->angle - 0.30f) < 1e-5f);
 
   return g_failures ? 1 : 0;
 }
