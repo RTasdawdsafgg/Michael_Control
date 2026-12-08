@@ -17,4 +17,16 @@ struct RequestFrame {
 
 RequestFrame make_read_request(uint8_t motor_id, uint16_t index);
 
+struct ReadResponse {
+  uint8_t motor_id;
+  uint16_t index;
+  bool ok;
+  float value;
+};
+
+std::optional<ReadResponse> parse_read_response(
+    uint32_t can_id, std::span<const uint8_t> data);
+
+float decode_le_f32(std::span<const uint8_t> bytes);
+
 }  // namespace rs
