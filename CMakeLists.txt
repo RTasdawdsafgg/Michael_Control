@@ -15,3 +15,7 @@ enable_testing()
 add_executable(protocol_test tests/protocol_test.cpp src/protocol.cpp)
 target_include_directories(protocol_test PRIVATE src tests)
 add_test(NAME protocol COMMAND protocol_test)
+
+add_executable(cli_test tests/cli_test.cpp src/cli.cpp)
+target_include_directories(cli_test PRIVATE src tests)
+add_test(NAME cli COMMAND cli_test)
